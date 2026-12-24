@@ -1,5 +1,7 @@
 """Compute the solution of the matricial depletion equation using the CRAM method"""
 import numpy as np
+import scipy.sparse as sp
+import scipy.sparse.linalg as sl
 import warnings
 import time
 
@@ -27,9 +29,9 @@ def CRAM16(At,N_0):
     +6.4161776990994341923 +1.1941223933701386874j,
     +1.4193758971856659786 +1.0925363484496722585e1j,
     +4.9931747377179963991 +5.9968817136039422260j,
-    -1.4139284624888862114 +1.3497725698892745389e1j], dtype = np.complex256)
+    -1.4139284624888862114 +1.3497725698892745389e1j], dtype = np.complex128)
 
-    alpha_0 = np.complex256(2.1248537104952237488e-16 + 0.0j) 
+    alpha_0 = np.complex128(2.1248537104952237488e-16 + 0.0j) 
 
     alpha = np.array([
     -5.0901521865224915650e-7 -2.4220017652852287970e-5j,
@@ -39,16 +41,20 @@ def CRAM16(At,N_0):
     -6.4500878025539646595e1 -2.2459440762652096056e2j,
     -1.4793007113557999718 +1.7686588323782937906j,
     -6.2518392463207918892e1 -1.1190391094283228480e1j,
-    +4.1023136835410021273e-2 -1.5743466173455468191e-1j], dtype = np.complex256)
+    +4.1023136835410021273e-2 -1.5743466173455468191e-1j], dtype = np.complex128)
 
     l = len(theta)
     N = N_0*0
     _N = np.zeros((lN),dtype=np.complex128)
 
+    # The depletion matrix is very sparse, so solve it as such
+    A = sp.csc_matrix(At)
+    identity = sp.identity(lN, format="csc")
+
     for i in range(l):
-        term1 = At - theta[i]*np.identity(np.shape(At)[0])
+        term1 = A - theta[i]*identity
         term2 = alpha[i]*N_0
-        _N += np.linalg.solve(term1,term2)
+        _N += sl.spsolve(term1,term2)
         
     N = 2*_N.real
     N = N + alpha_0*N_0

@@ -104,6 +104,7 @@ class Stand_alone(object):
 		"""Sets the cross section library to the default cross section library (ENDF/B-VIII)"""
 		system = self.system
 		self._xs_lib_set = 'yes'
+		self._xs_lib_path = 'default'
 		#system.set_default_decay_for_all_no_add()
 		system.set_default_xs_for_all()
 
